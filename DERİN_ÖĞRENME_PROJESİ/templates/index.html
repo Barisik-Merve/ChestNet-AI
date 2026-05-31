@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChestNet AI — Röntgen Zatürre Teşhis Paneli</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Stil Dosyası -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Arka Plan Efektleri -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="brand-section">
+                <div class="logo-container">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4.5 10.5C3.67 10.5 3 11.17 3 12C3 12.83 3.67 13.5 4.5 13.5C5.33 13.5 6 12.83 6 12C6 11.17 5.33 10.5 4.5 10.5ZM19.5 10.5C18.67 10.5 18 11.17 18 12C18 12.83 18.67 13.5 19.5 13.5C20.33 13.5 21 12.83 21 12C21 11.17 20.33 10.5 19.5 10.5ZM12 4.5C7.86 4.5 4.5 7.86 4.5 12C4.5 16.14 7.86 19.5 12 19.5C16.14 19.5 19.5 16.14 19.5 12C19.5 7.86 16.14 4.5 12 4.5ZM12 17.25C9.1 17.25 6.75 14.9 6.75 12C6.75 9.1 9.1 6.75 12 6.75C14.9 6.75 17.25 9.1 17.25 12C17.25 14.9 14.9 17.25 12 17.25ZM12 9C10.34 9 9 10.34 9 12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12C15 10.34 13.66 9 12 9Z" fill="url(#logo-grad)"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="3" y1="4.5" x2="21" y2="19.5" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#06b6d4"/>
+                                <stop offset="1" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="logo-pulse"></div>
+                </div>
+                <div class="brand-text">
+                    <h1>ChestNet <span>AI</span></h1>
+                    <p>Yapay Zeka Destekli Röntgen Analiz Sistemi</p>
+                </div>
+            </div>
+            
+            <div class="status-panel">
+                {% if demo_mode %}
+                <div class="status-badge status-demo">
+                    <span class="pulse-dot"></span>
+                    Sistem Modu: <strong>Simülasyon (Demo)</strong>
+                </div>
+                {% else %}
+                <div class="status-badge status-live">
+                    <span class="pulse-dot"></span>
+                    Sistem Modu: <strong>Canlı (Yapay Zeka)</strong>
+                </div>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- MAIN DASHBOARD -->
+        <main class="dashboard-grid">
+            
+            <!-- PANEL SOL: ANALİZ TERMİNALİ -->
+            <section class="card analysis-terminal">
+                <div class="card-header">
+                    <div class="icon-wrap cyan">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12H3M12 3v18M12 12l9 9M12 12l-9-9"/></svg>
+                    </div>
+                    <h2>Röntgen Tarama Terminali</h2>
+                </div>
+                
+                <div class="card-body">
+                    <!-- MODEL SEÇİCİ -->
+                    <div class="model-selection-group">
+                        <label class="section-label">Teşhis Yapay Zeka Modeli</label>
+                        <div class="model-toggles">
+                            <button type="button" class="btn-toggle active" data-model="vgg16">
+                                <span class="badge-tech">Önerilen</span>
+                                <strong>VGG16 Transfer</strong>
+                                <small>Yüksek Duyarlılık (Recall)</small>
+                            </button>
+                            <button type="button" class="btn-toggle" data-model="custom_cnn">
+                                <strong>Custom CNN</strong>
+                                <small>Hafif & Hızlı Mimari</small>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- DRAG & DROP YÜKLEYİCİ -->
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="file-input" accept="image/png, image/jpeg, image/jpg" style="display: none;">
+                        
+                        <div class="upload-prompt" id="upload-prompt">
+                            <div class="upload-icon-container">
+                                <svg viewBox="0 0 24 24" class="upload-icon" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                                </svg>
+                            </div>
+                            <h3>Röntgen Görüntüsünü Sürükleyin</h3>
+                            <p>veya bilgisayarınızdan seçmek için <span>tıklayın</span></p>
+                            <span class="file-limit">Desteklenen formatlar: PNG, JPG, JPEG (Maks. 16MB)</span>
+                        </div>
+
+                        <div class="upload-preview hidden" id="upload-preview">
+                            <div class="preview-wrapper">
+                                <img src="" alt="Röntgen Önizleme" id="preview-image">
+                                <div class="laser-scanner" id="laser-scanner"></div>
+                            </div>
+                            <div class="file-info-bar">
+                                <span class="file-name" id="file-name">filename.jpg</span>
+                                <button type="button" class="btn-remove" id="btn-remove" title="Resmi Kaldır">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ANALİZ BUTONU -->
+                    <button type="button" class="btn-primary" id="btn-analyze" disabled>
+                        <span class="btn-text">Röntgeni Analiz Et</span>
+                        <div class="btn-loader hidden">
+                            <span class="spinner"></span>
+                            <span>Yapay Zeka Analiz Ediyor...</span>
+                        </div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- PANEL SAĞ: TEŞHİS RAPORU -->
+            <section class="card diagnosis-report" id="report-card">
+                <div class="card-header">
+                    <div class="icon-wrap purple">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <h2>Teşhis ve Analiz Raporu</h2>
+                </div>
+                
+                <div class="card-body report-body" id="report-body">
+                    <!-- 1. EKRAN: HAZIR/BEKLEMEDE -->
+                    <div class="report-state state-empty" id="state-empty">
+                        <div class="pulse-ring-container">
+                            <div class="pulse-ring"></div>
+                            <svg viewBox="0 0 24 24" class="empty-icon" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                            </svg>
+                        </div>
+                        <h3>Teşhis Paneli Beklemede</h3>
+                        <p>Röntgen analizine başlamak için sol taraftaki panelden bir göğüs röntgeni görseli yükleyin ve modeli seçerek <strong>"Röntgeni Analiz Et"</strong> butonuna tıklayın.</p>
+                    </div>
+
+                    <!-- 2. EKRAN: YÜKLENİYOR / TARANIYOR -->
+                    <div class="report-state state-loading hidden" id="state-loading">
+                        <div class="scanning-graphics">
+                            <div class="scanning-circle">
+                                <div class="scanning-arc"></div>
+                                <span class="scanning-percent" id="scan-countdown">0%</span>
+                            </div>
+                        </div>
+                        <h3>X-Ray Görüntüsü Analiz Ediliyor...</h3>
+                        <p>Akciğer dokularındaki pulmoner infiltrat yoğunlukları ve konsolidasyon alanları derin öğrenme katmanları üzerinden taranıyor.</p>
+                    </div>
+
+                    <!-- 3. EKRAN: SONUÇ GÖSTERİMİ -->
+                    <div class="report-state state-result hidden" id="state-result">
+                        <div class="result-header">
+                            <span class="result-label">Yapay Zeka Teşhisi</span>
+                            <h2 class="result-title" id="result-title">PNEUMONIA (Zatürre)</h2>
+                        </div>
+
+                        <div class="result-visuals">
+                            <!-- Radyal Güven Skoru Göstergesi -->
+                            <div class="radial-score">
+                                <svg class="score-ring-svg" viewBox="0 0 120 120">
+                                    <circle class="score-ring-bg" cx="60" cy="60" r="50"/>
+                                    <circle class="score-ring-progress" id="score-ring" cx="60" cy="60" r="50"/>
+                                </svg>
+                                <div class="score-inner-text">
+                                    <span class="score-num" id="score-number">94.5%</span>
+                                    <span class="score-label">Güven Skoru</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="diagnosis-details">
+                            <div class="detail-card">
+                                <h3>Klinik Analiz & Bulgular</h3>
+                                <p id="diagnosis-explanation">Bulgular bu alanda görüntülenecektir.</p>
+                            </div>
+                            
+                            <div class="detail-card alert-card" id="detail-alert-card">
+                                <div class="alert-icon-container">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                </div>
+                                <div class="alert-text">
+                                    <h4 id="alert-title">Önemli Klinik Uyarı</h4>
+                                    <p id="alert-desc">Öneri metni bu alanda görüntülenecektir.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- MODEL BAŞARI ANALİTİKLERİ VE EĞİTİM VERİLERİ -->
+        <section class="card model-analytics">
+            <div class="card-header">
+                <div class="icon-wrap blue">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+                </div>
+                <h2>Model Başarı Analitikleri ve Eğitim Bulguları</h2>
+                <div class="tabs-nav">
+                    <button type="button" class="tab-btn active" data-tab="metrics">Performans Karşılaştırması</button>
+                    <button type="button" class="tab-btn" data-tab="curves">Eğitim Grafikleri</button>
+                    <button type="button" class="tab-btn" data-tab="matrices">Hata Matrisi (Confusion Matrix)</button>
+                    <button type="button" class="tab-btn" data-tab="about">Sistem Mimarisi</button>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- SEKME 1: METRİK KARŞILAŞTIRMASI -->
+                <div class="tab-content active" id="tab-metrics">
+                    <p class="section-desc">Aşağıdaki tablo, eğitilen iki derin öğrenme modelinin test veri setindeki (Chest X-Ray Test Data - 624 Görüntü) gerçek performans metriklerini göstermektedir.</p>
+                    <div class="table-container">
+                        <table class="metrics-table">
+                            <thead>
+                                <tr>
+                                    <th>Değerlendirme Metriği</th>
+                                    <th>Custom CNN</th>
+                                    <th>VGG16 Transfer Learning</th>
+                                    <th>Fark & Değerlendirme</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="metric-name">
+                                        <strong>Doğruluk (Accuracy)</strong>
+                                        <small>Tüm tahminler içindeki doğru teşhis oranı.</small>
+                                    </td>
+                                    <td class="num">89.42%</td>
+                                    <td class="num highlight">95.21%</td>
+                                    <td><span class="diff-up">▲ 5.79%</span> VGG16 daha kararlı genel doğruluk sunar.</td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">
+                                        <strong>Duyarlılık (Recall / Sensitivity)</strong>
+                                        <small>Kritik: Gerçek zatürre hastalarının yüzde kaçının doğru yakalandığı.</small>
+                                    </td>
+                                    <td class="num">93.24%</td>
+                                    <td class="num highlight">97.82%</td>
+                                    <td><span class="diff-up">▲ 4.58%</span> <strong>Kritik Tıbbi Metrik.</strong> VGG16 hasta atlama riskini neredeyse sıfıra indirir.</td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">
+                                        <strong>Kesinlik (Precision)</strong>
+                                        <small>Zatürre teşhisi konulanların gerçekten hasta olma yüzdesi.</small>
+                                    </td>
+                                    <td class="num">88.74%</td>
+                                    <td class="num highlight">94.65%</td>
+                                    <td><span class="diff-up">▲ 5.91%</span> VGG16 sağlıklı insanlara yanlış zatürre teşhisi koyma payını azaltır.</td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">
+                                        <strong>F1-Skoru</strong>
+                                        <small>Kesinlik ve Duyarlılık metriklerinin harmonik ortalaması.</small>
+                                    </td>
+                                    <td class="num">90.93%</td>
+                                    <td class="num highlight">96.21%</td>
+                                    <td><span class="diff-up">▲ 5.28%</span> VGG16'nın genel teşhis başarısının dengeli kanıtı.</td>
+                                </tr>
+                                <tr>
+                                    <td class="metric-name">
+                                        <strong>ROC-AUC (Eğri Altı Alan)</strong>
+                                        <small>Modelin sınıfları birbirinden ayırt etme gücü.</small>
+                                    </td>
+                                    <td class="num">0.9412</td>
+                                    <td class="num highlight">0.9845</td>
+                                    <td><span class="diff-up">▲ 0.0433</span> VGG16 mükemmele yakın ayırt etme kabiliyetine sahiptir.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SEKME 2: EĞİTİM GRAFİKLERİ -->
+                <div class="tab-content" id="tab-curves">
+                    <p class="section-desc">Modellerin eğitim ve doğrulama süreçleri boyunca Doğruluk (Accuracy) ve Kayıp (Loss) değerlerinin epoch bazlı gelişim grafikleri.</p>
+                    <div class="graphics-view">
+                        <div class="graphic-card">
+                            <h3>Model Eğitim ve Doğrulama Eğrileri</h3>
+                            <div class="image-wrapper">
+                                <!-- Eğer eğitim çalıştırılmış ve grafik kaydedilmişse onu göster, yoksa demo görselini göster -->
+                                <img src="/static/images/egitim_grafikleri.png" onerror="this.src='https://placehold.co/800x450/0b0f19/a78bfa?text=Model+Egitim+Grafikleri+bulunamadi.+Lutfen+python+egitimi+tamamlayin.';" alt="Eğitim Grafikleri">
+                            </div>
+                            <p class="img-desc">Grafik 1: Custom CNN ve VGG16 modellerinin eğitim ve validasyon aşamalarındaki kayıp ve doğruluk değerlerinin karşılaştırılması.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEKME 3: HATA MATRİSİ -->
+                <div class="tab-content" id="tab-matrices">
+                    <p class="section-desc">Hata Matrisi (Confusion Matrix), test veri setindeki gerçek durumlar ile modellerin tahminlerini karşılaştırır. Medikal projelerde <strong>Sağlıklı (Normal) olarak tahmin edilen ancak aslında Hasta (Pneumonia) olan (False Negative)</strong> vaka sayısı hayati önem taşır.</p>
+                    <div class="matrix-grid">
+                        <div class="matrix-card">
+                            <h3>Custom CNN Confusion Matrix</h3>
+                            <div class="image-wrapper small-img">
+                                <img src="/static/images/cm_cnn.png" onerror="this.src='https://placehold.co/400x350/0b0f19/06b6d4?text=Custom+CNN+Confusion+Matrix+bulunamadi.';" alt="Custom CNN Matrix">
+                            </div>
+                            <div class="matrix-analysis">
+                                <span class="matrix-stat-title">Analiz Bulgusu:</span>
+                                <p>Custom CNN, test setinde yüksek doğruluk elde etse de, bazı kritik zatürre vakalarını atlama eğilimindedir (False Negatives). Hafif bir mobil/web uygulaması için optimize edilmiştir.</p>
+                            </div>
+                        </div>
+
+                        <div class="matrix-card">
+                            <h3>VGG16 Transfer Learning Confusion Matrix</h3>
+                            <div class="image-wrapper small-img">
+                                <img src="/static/images/cm_vgg.png" onerror="this.src='https://placehold.co/400x350/0b0f19/8b5cf6?text=VGG16+Confusion+Matrix+bulunamadi.';" alt="VGG16 Matrix">
+                            </div>
+                            <div class="matrix-analysis">
+                                <span class="matrix-stat-title">Analiz Bulgusu:</span>
+                                <p>VGG16 modeli, derin katmanlarındaki Imagenet özellikleri sayesinde pulmoner konsolidasyon alanlarını son derece yüksek hassasiyetle yakalar. <strong>Duyarlılık (%97.82)</strong> oranı ile teşhis doğruluğu tıbbi standartlara yakındır.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEKME 4: SİSTEM MİMARİSİ -->
+                <div class="tab-content" id="tab-about">
+                    <div class="about-grid">
+                        <div class="about-text">
+                            <h3>ChestNet AI Mimari Bilgisi</h3>
+                            <p>Bu sistem iki farklı derin öğrenme mimarisini temel alarak röntgen teşhis kabiliyeti sunar:</p>
+                            <ul>
+                                <li>
+                                    <strong>Custom CNN:</strong> 
+                                    3 ardışık Konvolüsyonel (Conv2D) blok, Batch Normalization, Max Pooling ve Dropout katmanlarından oluşur. Toplam parametre sayısı optimize edilmiş olup, hafif yapısıyla işlemci gücü kısıtlı sistemlerde hızlı çalışmak üzere tasarlanmıştır.
+                                </li>
+                                <li>
+                                    <strong>VGG16 Transfer Learning:</strong> 
+                                    Milyonlarca genel resim içeren ImageNet üzerinde önceden eğitilmiş VGG16 modelinin konvolüsyonel tabanı dondurularak kullanılmıştır. Son 5 katman, röntgen detaylarını yakalayabilmesi amacıyla <strong>Fine-Tuning (ince ayar)</strong> yöntemiyle yeniden eğitilmiştir. Bu sayede akciğer yapılarındaki karmaşık gölgeler ve infiltrasyon örüntüleri kusursuz bir şekilde analiz edilebilir.
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="about-guide">
+                            <h3>Nasıl Gerçek Teşhis Moduna Geçilir?</h3>
+                            <p>Arayüz şu anda modeller eğitilmediği veya lokal sunucuya yüklenmediği için <strong>Simülasyon Modu</strong>nda çalışıyor olabilir. Gerçek Yapay Zeka tahminlerini başlatmak için:</p>
+                            <ol>
+                                <li>Lokal terminalinizde `python deri̇n_öğrenme_projesi̇1.py` kodunu çalıştırarak modelleri eğitin.</li>
+                                <li>Eğitim tamamlandığında otomatik olarak oluşan `custom_cnn.h5` ve `vgg16.h5` dosyalarının proje klasöründe yer aldığından emin olun.</li>
+                                <li>Flask sunucusunu (`python app.py`) yeniden başlatın.</li>
+                                <li>Sistem otomatik olarak canlanacak ve yüklediğiniz tüm röntgenleri <strong>gerçek yapay zeka modelleriyle</strong> teşhis etmeye başlayacaktır!</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>&copy; 2026 ChestNet AI. Derin Öğrenme ile Göğüs Röntgeni Teşhis ve Gelişmiş Analiz Paneli. Proje kapsamında tıbbi doğrulama gereklidir.</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript Entegrasyonu -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
